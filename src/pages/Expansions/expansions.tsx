@@ -75,7 +75,18 @@ function Expansion() {
           }
         </div>
         <div className="select-expansion-container flex-1 w-5/12">
-          <img className="disabled-expansion flex-1" src={Agora}/>
+          <img
+            className="disabled-expansion flex-1"
+            src={Agora}
+            onClick={() => {
+              if (isPostHogConfigured) {
+                posthog.capture('expansion_interest_clicked', {
+                  expansion: 'agora',
+                  enabled: false,
+                });
+              }
+            }}
+          />
         </div>
       </div>
     </div>
