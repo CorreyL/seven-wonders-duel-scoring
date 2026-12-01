@@ -23,6 +23,40 @@
   -moz-osx-font-smoothing: grayscale;
 
   --maximum-width: 40em;
+  color: #f9fafb;
+}
+
+main[data-theme='light'] {
+  color-scheme: light;
+  color: #1f2937;
+  background-color: #f8fafc;
+  min-height: 100vh;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+main[data-theme='dark'] {
+  color-scheme: dark;
+  color: #f9fafb;
+  min-height: 100vh;
+}
+
+main[data-theme='light'] button {
+  color: #1f2937;
+  background-color: #e2e8f0;
+}
+
+main[data-theme='light'] .theme-toggle {
+  border: 1px solid #cbd5e1;
+}
+
+main[data-theme='light'] input,
+main[data-theme='light'] select {
+  color: #1f2937;
+}
+
+main[data-theme='light'] [class*='score-banner'],
+main[data-theme='light'] [class*='scoreBanner'] {
+  color: #f9fafb;
 }
 
 :root > * > * {
@@ -73,4 +107,8 @@ button:hover {
 button:focus,
 button:focus-visible {
   outline: 4px auto -webkit-focus-ring-color;
+}
+
+.theme-toggle {
+  align-self: flex-end;
 }

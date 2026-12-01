@@ -75,6 +75,8 @@ const ScoringFactory = (): Scoring => ({
 });
 
 function ScoreApp() {
+  const [lightModeAvailable, setLightModeAvailable] = useState(false);
+  const [lightMode, setLightMode] = useState(false);
   const [ appPage, setAppPage ] = useState<AppPages>(AppPages.ExpansionSelection);
   const [ activeExpansions, setActiveExpansions ] = useState<ActiveExpansions>({
     agora: false,
@@ -89,6 +91,17 @@ function ScoreApp() {
     [Player.One]: new Set<WonderKeys>(),
     [Player.Two]: new Set<WonderKeys>(),
   });
+
+  useEffect(() => {
+    if (!isPostHogConfigured) return;
+
+    const updateLightModeAvailability = () => {
+      setLightModeAvailable(Boolean(posthog.isFeatureEnabled('light-mode')));
+    };
+
+    updateLightModeAvailability();
+    posthog.onFeatureFlags(updateLightModeAvailability);
+  }, []);
 
   const changePage = (pageIncrement: number): void => {
     const nextPage = appPage + pageIncrement;
@@ -178,7 +191,17 @@ function ScoreApp() {
   );
 
   return (
-    <>
+    <main data-theme={lightMode ? 'light' : 'dark'}>
+      {lightModeAvailable && (
+        <button
+          type="button"
+          className="theme-toggle"
+          aria-pressed={lightMode}
+          onClick={() => setLightMode((enabled) => !enabled)}
+        >
+          {lightMode ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+        </button>
+      )}
       {changePageComponent()}
       {
         ![AppPages.Results, AppPages.ExpansionSelection].includes(appPage)
@@ -226,7 +249,7 @@ function ScoreApp() {
         appPage !== AppPages.Results
         && changePageComponent()
       }
-    </>
+    </main>
   );
 }
 
