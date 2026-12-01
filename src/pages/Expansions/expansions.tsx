@@ -1,5 +1,7 @@
 import {
   useContext,
+  useEffect,
+  useState,
 } from 'react';
 
 import { ActivatedExpansionsContext } from '../../context';
@@ -17,6 +19,16 @@ function Expansion() {
     activeExpansions,
     setActiveExpansions,
   } = useContext(ActivatedExpansionsContext);
+  const [showAgoraToast, setShowAgoraToast] = useState(false);
+
+  useEffect(() => {
+    if (!showAgoraToast) {
+      return;
+    }
+
+    const timeoutId = window.setTimeout(() => setShowAgoraToast(false), 5000);
+    return () => window.clearTimeout(timeoutId);
+  }, [showAgoraToast]);
 
   return (
     <div className="expansion-selection">
@@ -79,6 +91,8 @@ function Expansion() {
             className="disabled-expansion flex-1"
             src={Agora}
             onClick={() => {
+              setShowAgoraToast(true);
+
               if (isPostHogConfigured) {
                 posthog.capture('expansion_interest_clicked', {
                   expansion: 'agora',
@@ -89,6 +103,21 @@ function Expansion() {
           />
         </div>
       </div>
+      {showAgoraToast && (
+        <div className="agora-interest-toast" role="status" aria-live="polite">
+          <span>
+            Thank you for your interest in us supporting the Agora expansion! Our team has been notified
+          </span>
+          <button
+            className="agora-interest-toast-close"
+            type="button"
+            aria-label="Close notification"
+            onClick={() => setShowAgoraToast(false)}
+          >
+            ×
+          </button>
+        </div>
+      )}
     </div>
   );
 }
