@@ -8,6 +8,7 @@ import WonderGrid from '../../components/WonderGrid';
 import wonderKeyToImagePath from '../../assets/wonders/wonderKeyToImagePath';
 import RaDivinity from '../../assets/pantheon-divinity/ra.webp';
 import { WonderKeys } from '../../shared.types';
+import posthog, { isPostHogConfigured } from '../../posthog';
 import './OwnedWonders.css';
 
 function OwnedWonders() {
@@ -29,12 +30,22 @@ function OwnedWonders() {
   const maxWonders = (activeExpansions.pantheon && playerScore.divinity.ra) ? 5 : 4;
 
   const toggleWonder = (wonderKey: WonderKeys): void => {
-    if (ownedWonders.has(wonderKey)) {
+    const wasSelected = ownedWonders.has(wonderKey);
+    const canSelect = ownedWonders.size < maxWonders;
+
+    if (wasSelected || canSelect) {
+      if (isPostHogConfigured) {
+        posthog.capture('wonder_selection_changed', {
+          action: wasSelected ? 'removed' : 'added',
+          wonder_key: wonderKey,
+          pantheon_enabled: activeExpansions.pantheon,
+        });
+      }
+    }
+
+    if (wasSelected) {
       ownedWonders.delete(wonderKey);
-    } else if (
-      !ownedWonders.has(wonderKey)
-      && ownedWonders.size < maxWonders
-    ) {
+    } else if (canSelect) {
       ownedWonders.add(wonderKey);
     }
     setOwnedWonders((prevOwnedWonders) => ({

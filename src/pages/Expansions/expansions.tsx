@@ -3,6 +3,7 @@ import {
 } from 'react';
 
 import { ActivatedExpansionsContext } from '../../context';
+import posthog, { isPostHogConfigured } from '../../posthog';
 
 import Agora from '/src/assets/boxart/agora.webp';
 import Base from '/src/assets/boxart/base.webp';
@@ -51,10 +52,21 @@ function Expansion() {
              */
           }
           <img
-            onClick={() => {setActiveExpansions((prevActiveExpansions) => ({
-              ...prevActiveExpansions,
-              pantheon: !prevActiveExpansions.pantheon,
-            }))}}
+            onClick={() => {
+              const pantheonEnabled = !activeExpansions.pantheon;
+
+              if (isPostHogConfigured) {
+                posthog.capture('expansion_selection_changed', {
+                  expansion: 'pantheon',
+                  enabled: pantheonEnabled,
+                });
+              }
+
+              setActiveExpansions((prevActiveExpansions) => ({
+                ...prevActiveExpansions,
+                pantheon: pantheonEnabled,
+              }));
+            }}
             src={Pantheon}
           />
           {

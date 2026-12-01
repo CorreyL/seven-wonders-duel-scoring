@@ -3,6 +3,7 @@ import {
   useState,
 } from 'react'
 import './ScoreApp.css'
+import posthog, { isPostHogConfigured } from './posthog';
 
 import {
   ActiveExpansions,
@@ -28,6 +29,8 @@ import {
   Results,
   Scoring as ScoringPage,
 } from './pages';
+
+const scoreFlowLogger = posthog.logger;
 
 const ScoringFactory = (): Scoring => ({
   civilian: {
@@ -88,7 +91,26 @@ function ScoreApp() {
   });
 
   const changePage = (pageIncrement: number): void => {
-    setAppPage((prevAppPage) => (prevAppPage + pageIncrement))
+    const nextPage = appPage + pageIncrement;
+
+    if (isPostHogConfigured && nextPage === AppPages.Scoring) {
+      const logAttributes = {
+        pantheon_enabled: activeExpansions.pantheon,
+      };
+
+      posthog.capture('scoring_started', logAttributes);
+      scoreFlowLogger.info('scoring_started', logAttributes);
+    }
+    if (isPostHogConfigured && nextPage === AppPages.Results) {
+      const logAttributes = {
+        pantheon_enabled: activeExpansions.pantheon,
+      };
+
+      posthog.capture('score_calculation_completed', logAttributes);
+      scoreFlowLogger.info('score_calculation_completed', logAttributes);
+    }
+
+    setAppPage(nextPage);
   };
 
   const changePlayer = (): void => {
