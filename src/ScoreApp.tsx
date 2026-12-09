@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useRef,
   useState,
 } from 'react'
 import './ScoreApp.css'
@@ -31,6 +32,13 @@ import {
 } from './pages';
 
 const scoreFlowLogger = posthog.logger;
+
+const journeyScreenNames: Record<AppPages, string> = {
+  [AppPages.ExpansionSelection]: 'opening',
+  [AppPages.WonderSelection]: 'wonder_selection',
+  [AppPages.Scoring]: 'scoring',
+  [AppPages.Results]: 'results',
+};
 
 const ScoringFactory = (): Scoring => ({
   civilian: {
@@ -78,6 +86,7 @@ function ScoreApp() {
   const [lightModeAvailable, setLightModeAvailable] = useState(false);
   const [lightMode, setLightMode] = useState(false);
   const [ appPage, setAppPage ] = useState<AppPages>(AppPages.ExpansionSelection);
+  const lastTrackedPage = useRef<AppPages>();
   const [ activeExpansions, setActiveExpansions ] = useState<ActiveExpansions>({
     agora: false,
     pantheon: false,
@@ -144,6 +153,15 @@ function ScoreApp() {
       setAppPage(AppPages.WonderSelection);
     }
   }, [appPage, currentPlayer, playerOwnedWonders, maxWonders]);
+
+  useEffect(() => {
+    if (!isPostHogConfigured || lastTrackedPage.current === appPage) return;
+
+    lastTrackedPage.current = appPage;
+    posthog.capture('app_screen_viewed', {
+      screen: journeyScreenNames[appPage],
+    });
+  }, [appPage]);
 
   const getCurrentPlayerContext = (): ScoringContext => {
     return ({
